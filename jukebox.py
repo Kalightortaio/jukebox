@@ -319,6 +319,8 @@ button.alt:hover,a.button.alt:hover{background:#f1e7d6}
 .note{color:var(--muted);font-style:italic;font-size:1.15rem;margin:.9rem 0 0}
 .foot{color:var(--muted);font-style:italic;font-size:1.15rem;margin-top:1.6rem}
 .foot b{font-style:normal;color:var(--ink);word-break:break-word}
+.src{font-size:.95rem;margin-top:.8rem}
+.src a{color:var(--muted)}
 .error{text-align:left;font-weight:700;color:#7a3519;background:#f5e4d6;border-left:4px solid var(--rust);padding:.8rem 1rem;margin:0 0 1.2rem;border-radius:.2rem}
 a{color:var(--rust)}
 .item{text-align:left;padding:1.4rem 0 .6rem;border-top:1px dashed var(--line)}
@@ -359,6 +361,7 @@ HOME = HEAD + BRAND.replace("{{tag}}", "Songs &amp; videos, on request") + """
 <p id="note" class="note" aria-live="polite"></p>
 </main>
 <p class="foot">Bookmark this page. This jukebox lives at<br><b>{{address}}</b></p>
+<p class="src"><a href="https://github.com/Kalightortaio/jukebox" target="_blank" rel="noopener">Source code on GitHub</a></p>
 </div>
 <script>
 document.querySelectorAll("form").forEach(f => f.addEventListener("submit", () => { document.getElementById("note").textContent = "Working on it..." }));
