@@ -1,0 +1,10 @@
+[Unit]
+Description=Update yt-dlp for Jukebox
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jukebox
+Group=jukebox
+ExecStart=/opt/jukebox/bin/yt-dlp --update-to nightly

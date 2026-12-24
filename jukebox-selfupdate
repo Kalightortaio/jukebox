@@ -1,0 +1,52 @@
+#!/bin/bash
+set -uo pipefail
+
+BASE="${JUKEBOX_BASE:-/opt/jukebox}"
+ETC="${JUKEBOX_ETC:-/etc/jukebox}"
+RUNAS="${JUKEBOX_RUNAS:-jukebox}"
+RESTART="${JUKEBOX_RESTART:-systemctl restart jukebox}"
+KEEP=3
+
+log() { echo "jukebox-selfupdate: $*"; }
+fail() { log "$*"; rm -rf "$BASE/incoming"; exit 1; }
+
+exec 9>"$BASE/.selfupdate.lock"
+flock -n 9 || { log "another update is already running"; exit 0; }
+
+url="$(cat "$ETC/repo" 2>/dev/null)" || fail "no repo URL in $ETC/repo"
+branch="$(cat "$ETC/branch" 2>/dev/null || echo live)"
+repo="$BASE/repo"
+[ -d "$repo" ] || git init --quiet --bare "$repo" || fail "could not create $repo"
+
+git --git-dir="$repo" fetch --quiet --depth 1 "$url" "$branch" || fail "could not fetch $branch from $url, staying on the current version"
+target="$(git --git-dir="$repo" rev-parse --verify --quiet 'FETCH_HEAD^{commit}')" || fail "fetched nothing for $branch"
+current="$(basename "$(readlink -f "$BASE/current" 2>/dev/null)" 2>/dev/null || true)"
+
+if [ "$target" = "$current" ] && [ "${1:-}" != "--force" ]; then
+  log "already on ${target:0:12} ($branch)"
+  exit 0
+fi
+
+incoming="$BASE/incoming"
+rm -rf "$incoming"
+mkdir -p "$incoming" || fail "could not create $incoming"
+git --git-dir="$repo" archive "$target" | tar -x -C "$incoming" || fail "could not unpack ${target:0:12}, staying on the current version"
+[ -f "$incoming/jukebox.py" ] || fail "${target:0:12} has no jukebox.py"
+[ -d "$incoming/tests" ] || fail "${target:0:12} has no tests folder"
+chmod -R a+rX "$incoming"
+
+log "testing ${target:0:12} ($branch)"
+if ! (cd "$incoming" && runuser -u "$RUNAS" -- env HOME=/tmp PYTHONDONTWRITEBYTECODE=1 timeout 300 python3 -m unittest discover -s tests -t . > "$BASE/last-test.log" 2>&1); then
+  fail "tests failed for ${target:0:12}, staying on the current version (see $BASE/last-test.log)"
+fi
+
+mkdir -p "$BASE/releases"
+rm -rf "$BASE/releases/$target"
+mv "$incoming" "$BASE/releases/$target" || fail "could not store ${target:0:12}"
+ln -sfn "releases/$target" "$BASE/current.new" && mv -Tf "$BASE/current.new" "$BASE/current" || fail "could not switch to ${target:0:12}"
+$RESTART || log "switched to ${target:0:12} but the service did not restart cleanly"
+log "now running ${target:0:12} ($branch)"
+
+ls -1t "$BASE/releases" | tail -n +$((KEEP + 1)) | while read -r old; do [ "$old" = "$target" ] || rm -rf "$BASE/releases/$old"; done
+git --git-dir="$repo" gc --quiet --prune=now 2>/dev/null || true
+exit 0

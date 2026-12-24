@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Jukebox app update check
+
+[Timer]
+OnBootSec=15min
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
