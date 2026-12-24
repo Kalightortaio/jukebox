@@ -45,7 +45,7 @@ If `jukebox.local` doesn't open on a particular device, use the box's address in
 2. Look through the results. Tap **Preview** to listen first.
 3. Tap **Get song (MP3)** or **Get video (MP4)** on the one you want.
 
-The page then shows what it's doing: finding it on YouTube, downloading, converting, done. When it finishes, the file saves to your **Downloads** folder. If it doesn't save automatically, tap **Download it again**.
+The page then shows what it's doing: finding it on YouTube, downloading, converting, done. When it finishes, the file saves to your **Downloads** folder. If it doesn't, tap **Didn't download? Tap here.**
 
 **Good to know**
 

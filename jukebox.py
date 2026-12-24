@@ -435,7 +435,7 @@ async function poll() {
 
   if (s.status === "done") {
     title.textContent = "Done!";
-    status.innerHTML = `Check your Downloads folder.<br><a href="/file/${id}">Download it again</a>`;
+    status.innerHTML = `Check your Downloads folder.<br><a href="/file/${id}">Didn't download? Tap here.</a>`;
     if (!fetched) {
       fetched = true;
       try { sessionStorage.setItem("got-" + id, "1") } catch (e) {}
